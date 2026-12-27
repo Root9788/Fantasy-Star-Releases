@@ -1,0 +1,40 @@
+name: Windows-Download
+on:
+  push:
+    branches: ['upload/v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency: public-windows-release
+
+jobs:
+  publish:
+    if: startsWith(github.ref, 'refs/heads/upload/v') && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: EXE prüfen und veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=${GITHUB_REF_NAME#upload/}
+          [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          v=${tag#v}
+          exe="Fantasy-Star-$v.exe"
+          cat payload/part-[0-9][0-9][0-9] > "$exe"
+          sha256sum "$exe" > "$exe.sha256"
+          cmp "$exe.sha256" payload/checksum
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" "$exe" "$exe.sha256" --target main \
+              --title "Fantasy Star – Nachtwache $v" \
+              --notes "Windows x64 · EXE herunterladen und starten. Keine Installation erforderlich. Die Datei ist nicht digital signiert. Automatische Updates ohne Anmeldung ab Version 0.47.0."
+          fi
+          mkdir verify
+          curl -fsSL --retry 4 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$exe" -o "verify/$exe"
+          (cd verify && sha256sum -c "../$exe.sha256")
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$GITHUB_REF_NAME"
