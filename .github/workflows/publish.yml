@@ -25,16 +25,30 @@ jobs:
           tag=${GITHUB_REF_NAME#upload/}
           [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           v=${tag#v}
-          exe="Fantasy-Star-$v.exe"
-          cat payload/part-[0-9][0-9][0-9] > "$exe"
-          sha256sum "$exe" > "$exe.sha256"
-          cmp "$exe.sha256" payload/checksum
+          if [[ -f payload/Manifest.json ]]; then
+            exe="Fantasy-Star-Setup-$v.exe"
+            cat payload/part-[0-9][0-9][0-9] > "$exe"
+            cat payload/data-[0-9][0-9][0-9] > Spiel.pak
+            cp payload/Manifest.json .
+            sha256sum "$exe" Manifest.json Spiel.pak > SHA256SUMS
+            cmp SHA256SUMS payload/SHA256SUMS
+            files=("$exe" Manifest.json Spiel.pak SHA256SUMS)
+            note="Windows x64 · Beim ersten Wechsel das Spiel schließen und $exe manuell starten. Danach lädt der Launcher geänderte Inhalte. Die Spielinhalte werden über eine signierte Dateiliste verifiziert. Setup und Launcher haben keine Windows-Herausgebersignatur."
+          else
+            exe="Fantasy-Star-$v.exe"
+            cat payload/part-[0-9][0-9][0-9] > "$exe"
+            sha256sum "$exe" > "$exe.sha256"
+            cmp "$exe.sha256" payload/checksum
+            files=("$exe" "$exe.sha256")
+            note="Windows x64 · Portable Version ohne digitale Signatur."
+          fi
           if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" "$exe" "$exe.sha256" --target main \
-              --title "Fantasy Star – Nachtwache $v" \
-              --notes "Windows x64 · EXE herunterladen und starten. Keine Installation erforderlich. Die Datei ist nicht digital signiert. Automatische Updates ohne Anmeldung ab Version 0.47.0."
+            gh release create "$tag" "${files[@]}" --target main \
+              --title "Fantasy Star – Nachtwache $v" --notes "$note"
           fi
           mkdir verify
-          curl -fsSL --retry 4 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$exe" -o "verify/$exe"
-          (cd verify && sha256sum -c "../$exe.sha256")
+          for file in "${files[@]}"; do
+            curl -fsSL --retry 4 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$file" -o "verify/$file"
+            cmp "$file" "verify/$file"
+          done
           gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$GITHUB_REF_NAME"

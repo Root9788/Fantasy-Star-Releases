@@ -2,8 +2,10 @@
 
 [Aktuelle Windows-Version herunterladen](https://github.com/Root9788/Fantasy-Star-Releases/releases/latest)
 
-Unter **Assets** die Datei **Fantasy-Star-…exe** auswählen und in einem beschreibbaren Ordner starten. Windows x64, keine Installation erforderlich. Die EXE ist nicht digital signiert. Die zugehörige SHA-256-Prüfsumme steht beim Download.
+Ab 0.74.0 unter **Assets** die Datei **Fantasy-Star-Setup-…exe** auswählen. Vor der ersten Installation das bisherige Spiel schließen und den Spielstand über das Spielmenü exportieren. Das Setup installiert für das aktuelle Windows-Konto und lässt vorhandene Spielstände in ihrem bisherigen Ordner. Von der portablen Version einmal manuell auf das Setup wechseln.
 
-Ab Version 0.47.0 prüft das Spiel beim Start ohne Anmeldung auf neue Versionen. Bei älteren Versionen den Wechsel einmal manuell durchführen. Dazu das Spiel schließen, die bisherige EXE als Sicherung behalten und die neue Datei starten. Ein eventuell noch angezeigter GitHub-Dialog in früheren Versionen kann geschlossen werden.
+Danach **Fantasy Star – Nachtwache** im Startmenü öffnen. Der Launcher prüft beim Start auf Updates. Nach Bestätigung lädt er geänderte Inhalte. Der lokale Stand bleibt offline spielbar. Die Prüfung lässt sich unter **Einstellungen** deaktivieren. **Reparieren** prüft die Spieldateien und lädt beschädigte Teile bei Bedarf nach.
 
-Dieses Repository enthält die Downloads und die Automatisierung für deren Veröffentlichung.
+**Spiel.pak** und **Manifest.json** sind für den Launcher vorgesehen. Er prüft die Signatur der Dateiliste und die SHA-256-Prüfsummen der Inhalte. Die Windows-Programme selbst haben noch keine Authenticode-Signatur. Windows oder Antivirus-Programme können daher weiterhin Warnungen anzeigen.
+
+Die Deinstallation über die Windows-Einstellungen lässt Spielstände und lokale Benutzerdaten unter `%LOCALAPPDATA%\FantasyStar-Nachtwache` erhalten.
